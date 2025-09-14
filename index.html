@@ -1,0 +1,217 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>СЭС — Учёт медкнижек и заключений</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #2c3e50;
+      color: white;
+      text-align: center;
+      padding: 15px;
+      font-size: 22px;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      background: #34495e;
+      padding: 10px;
+    }
+    nav button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      background: #3498db;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    nav button:hover {
+      background: #2980b9;
+    }
+    section {
+      display: none;
+      padding: 20px;
+    }
+    section.active {
+      display: block;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: white;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #ecf0f1;
+    }
+    .btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 2px;
+    }
+    .btn-add { background: #2ecc71; color: white; }
+    .btn-del { background: #e74c3c; color: white; }
+    .btn-exp { background: #f39c12; color: white; }
+    .warning { background: yellow; }
+    .expired { background: #e74c3c; color: white; }
+  </style>
+</head>
+<body>
+  <header>📋 СЭС — Учёт медкнижек и заключений</header>
+  <nav>
+    <button onclick="showTab('med')">Регистрация медкнижек</button>
+    <button onclick="showTab('zak')">Регистрация заключений</button>
+    <button onclick="showTab('expmed')">Сроки медкнижек</button>
+    <button onclick="showTab('expzak')">Сроки заключений</button>
+  </nav>
+
+  <!-- Регистрация медкнижек -->
+  <section id="med" class="active">
+    <h2>Регистрация медкнижек</h2>
+    <button class="btn btn-add" onclick="addRow('medTable')">➕ Добавить</button>
+    <table id="medTable">
+      <thead>
+        <tr>
+          <th>ФИО</th>
+          <th>Должность</th>
+          <th>Учреждение</th>
+          <th>Дата начала</th>
+          <th>Срок (6 мес / 1 год)</th>
+          <th>Дата окончания</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Регистрация заключений -->
+  <section id="zak">
+    <h2>Регистрация заключений</h2>
+    <button class="btn btn-add" onclick="addRow('zakTable')">➕ Добавить</button>
+    <table id="zakTable">
+      <thead>
+        <tr>
+          <th>ФИО</th>
+          <th>Должность</th>
+          <th>Учреждение</th>
+          <th>Дата начала</th>
+          <th>Срок (6 мес / 1 год)</th>
+          <th>Дата окончания</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Сроки медкнижек -->
+  <section id="expmed">
+    <h2>Сроки истечения медкнижек</h2>
+    <table id="expMedTable">
+      <thead>
+        <tr>
+          <th>ФИО</th>
+          <th>Учреждение</th>
+          <th>Дата окончания</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Сроки заключений -->
+  <section id="expzak">
+    <h2>Сроки истечения заключений</h2>
+    <table id="expZakTable">
+      <thead>
+        <tr>
+          <th>ФИО</th>
+          <th>Учреждение</th>
+          <th>Дата окончания</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <script>
+    function showTab(id) {
+      document.querySelectorAll("section").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "expmed") checkExpirations("medTable", "expMedTable");
+      if (id === "expzak") checkExpirations("zakTable", "expZakTable");
+    }
+
+    function addRow(tableId) {
+      let tbody = document.getElementById(tableId).querySelector("tbody");
+      let row = tbody.insertRow();
+
+      row.innerHTML = `
+        <td contenteditable></td>
+        <td contenteditable></td>
+        <td contenteditable></td>
+        <td><input type="date" onchange="updateEndDate(this)"></td>
+        <td>
+          <select onchange="updateEndDate(this)">
+            <option value="6">6 мес</option>
+            <option value="12">1 год</option>
+          </select>
+        </td>
+        <td class="endDate"></td>
+        <td><button class="btn btn-del" onclick="this.closest('tr').remove()">❌</button></td>
+      `;
+    }
+
+    function updateEndDate(el) {
+      let row = el.closest("tr");
+      let startDate = row.querySelector("input[type=date]").value;
+      let duration = row.querySelector("select").value;
+      if (startDate) {
+        let d = new Date(startDate);
+        d.setMonth(d.getMonth() + Number(duration));
+        row.querySelector(".endDate").innerText = d.toISOString().slice(0,10);
+      }
+    }
+
+    function checkExpirations(srcId, dstId) {
+      let srcRows = document.getElementById(srcId).querySelectorAll("tbody tr");
+      let dstBody = document.getElementById(dstId).querySelector("tbody");
+      dstBody.innerHTML = "";
+      let now = new Date();
+
+      srcRows.forEach(row => {
+        let name = row.cells[0].innerText;
+        let org = row.cells[2].innerText;
+        let endDate = row.querySelector(".endDate").innerText;
+        if (!endDate) return;
+        let end = new Date(endDate);
+        let diff = (end - now)/(1000*60*60*24);
+
+        let newRow = dstBody.insertRow();
+        newRow.innerHTML = `<td>${name}</td><td>${org}</td><td>${endDate}</td>`;
+
+        if (diff < 0) newRow.classList.add("expired");
+        else if (diff <= 10) newRow.classList.add("warning");
+      });
+    }
+  </script>
+</body>
+</html>
